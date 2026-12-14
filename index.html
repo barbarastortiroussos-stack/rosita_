@@ -185,15 +185,25 @@ const FAIXAS = [
 const $ = id => document.getElementById(id), som = $('som');
 const ler = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const gravar = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
-const lista = FAIXAS.map(([n,titulo,intencao='']) => ({titulo, intencao, url:`audios/${n}.mp3`, capa:`capas/${n}.jpg`}));
+const lista = FAIXAS.map(([n,titulo,intencao='']) => ({titulo, intencao, url:`${n}.mp3`,
+  capa:`${n}.jpg`}));
 let atual = -1, modo = ler('rl-modo','faixa'), feitas = 0, fim = 0;
 
 function desenhar(){
   const ol=$('faixas'); ol.textContent='';
   lista.forEach((f,i)=>{
     const li=document.createElement('li'), b=document.createElement('button');
-    b.className='t'; const img=new Image(); img.src=f.capa; img.alt=''; b.append(img,f.titulo); b.setAttribute('aria-current',i===atual); b.onclick=()=>{escolher(i);tocar()}; li.append(b);
-    ol.append(li) });
+    b.className='t';
+    const img = new Image();
+    img.src = f.capa;
+    img.alt = '';
+    img.onerror = () => { img.style.display = 'none'; };
+    b.append(img,f.titulo);
+    b.setAttribute('aria-current',i===atual);
+    b.onclick=()=>{escolher(i);tocar()};
+    li.append(b);
+    ol.append(li);
+  });
 }
 function escolher(i){
   atual=i; feitas=0; const f=lista[i]; som.src=f.url; $('agora').textContent=f.titulo; $('sub').textContent=f.intencao||''; $('aviso').textContent=''; desenhar();
